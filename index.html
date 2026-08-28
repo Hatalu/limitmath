@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Limit Crossword! 🌈 เกมครอสเวิร์ดลิมิต</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+
+<style>
+  :root{
+    --pink:#ffd6e8;      --pink-dark:#ff9fc7;
+    --blue:#cdeaff;      --blue-dark:#8fcdff;
+    --yellow:#fff3b0;    --yellow-dark:#ffdd57;
+    --mint:#c8f7dc;      --mint-dark:#7fe0ab;
+    --lavender:#e3d9ff;  --lavender-dark:#c3aeff;
+    --peach:#ffe1c4;     --peach-dark:#ffbf80;
+    --ink:#5b4b8a;       --ink-soft:#8577ad;
+    --white:#fffdfa;
+    --shadow: 4px 6px 0 rgba(91,75,138,0.15);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{
+    margin:0; min-height:100vh;
+    font-family:'Comic Neue','Segoe UI',sans-serif;
+    background:
+      radial-gradient(circle at 10% 10%, #fff7e6 0%, transparent 40%),
+      radial-gradient(circle at 90% 20%, #e6f7ff 0%, transparent 45%),
+      radial-gradient(circle at 50% 90%, #ffe9f5 0%, transparent 50%),
+      linear-gradient(160deg, #fdf6ff 0%, #eef7ff 100%);
+    color:var(--ink);
+    overflow-x:hidden;
+  }
+  h1,h2,.title-font{ font-family:'Fredoka One','Comic Neue',cursive; }
+  button{ font-family:inherit; }
+
+  .screen{ display:none; min-height:100vh; padding-bottom:190px; }
+  .screen.active{ display:block; }
+
+  /* ================= HOME ================= */
+  .home-wrap{
+    max-width:760px; margin:0 auto; padding:36px 20px; text-align:center; position:relative;
+  }
+  .floaty{ position:absolute; font-size:2.4rem; opacity:0.85; animation: bob 3.5s ease-in-out infinite; user-select:none; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-4deg);} 50%{ transform:translateY(-14px) rotate(4deg);} }
+  .home-title{
+    font-size:2.6rem; margin:10px 0 4px; text-shadow:3px 3px 0 var(--yellow-dark);
+  }
+  .home-sub{ color:var(--ink-soft); font-weight:700; margin-bottom:34px; }
+
+  .mode-btn{
+    display:block; width:100%; max-width:420px; margin:0 auto 20px;
+    padding:20px 24px; border:none; border-radius:24px;
+    font-family:'Fredoka One',cursive; font-size:1.25rem; color:var(--ink);
+    cursor:pointer; text-align:left; position:relative;
+    box-shadow: var(--shadow); border:3px solid transparent;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .mode-btn:hover{ transform:translateY(-3px) scale(1.02); box-shadow:6px 9px 0 rgba(91,75,138,0.2); }
+  .mode-btn .emoji{ font-size:1.7rem; margin-right:10px; }
+  .mode-btn .desc{ display:block; font-family:'Comic Neue',sans-serif; font-weight:700; font-size:0.85rem; color:var(--ink-soft); margin-top:4px; }
+  .mode-btn.m1{ background:linear-gradient(160deg,#fff 55%, var(--mint) 150%); border-color:var(--mint-dark); }
+  .mode-btn.m2{ background:linear-gradient(160deg,#fff 55%, var(--pink) 150%); border-color:var(--pink-dark); }
+  .mode-btn.m3{ background:linear-gradient(160deg,#fff 55%, var(--blue) 150%); border-color:var(--blue-dark); }
+
+  /* ================= HEADER BAR (levels + game) ================= */
+  .topbar{
+    display:flex; align-items:center; gap:12px; padding:16px 18px;
+    max-width:900px; margin:0 auto;
+  }
+  .back-btn{
+    background:var(--white); border:3px solid var(--lavender-dark); border-radius:16px;
+    width:44px; height:44px; font-size:1.3rem; cursor:pointer; box-shadow:var(--shadow);
+    flex-shrink:0;
+  }
+  .back-btn:hover{ background:var(--lavender); }
+  .topbar h2{ margin:0; font-size:1.4rem; flex:1; }
+  .badge-pill{
+    background:var(--yellow); border:2px solid var(--yellow-dark); border-radius:20px;
+    padding:6px 14px; font-family:'Fredoka One',cursive; font-size:1rem; white-space:nowrap;
+  }
+
+  /* ================= LEVEL MAP ================= */
+  .level-map{
+    max-width:560px; margin:10px auto; padding:10px 24px;
+    display:flex; flex-wrap:wrap; justify-content:center; gap:22px 18px;
+  }
+  .level-node{
+    width:74px; height:74px; border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family:'Fredoka One',cursive; font-size:1.4rem; color:#fff;
+    border:4px solid #fff; box-shadow: var(--shadow); cursor:pointer;
+    background:linear-gradient(160deg,#ffb0d6,#ff8fc0);
+    transition: transform .15s ease;
+    position:relative;
+  }
+  .level-node:nth-child(4n+2){ background:linear-gradient(160deg,#9fd8ff,#6fb8ff); margin-top:22px; }
+  .level-node:nth-child(4n+3){ background:linear-gradient(160deg,#b6f2c9,#7fe0ab); }
+  .level-node:nth-child(4n)  { background:linear-gradient(160deg,#ffd48a,#ffb85c); margin-top:22px; }
+  .level-node:hover{ transform:scale(1.08); }
+  .level-node .sub{ font-family:'Comic Neue',sans-serif; font-size:0.6rem; font-weight:700; }
+  .level-node.locked{
+    background:#e3e1ea !important; color:#a9a3c2; cursor:not-allowed; box-shadow:none;
+  }
+  .level-node.locked:hover{ transform:none; }
+  .level-node.done::after{
+    content:"✅"; position:absolute; top:-8px; right:-8px; font-size:1.1rem;
+  }
+
+  /* ================= GAME STAGE ================= */
+  .game-info-row{
+    display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-bottom:6px;
+  }
+  .diff-picker{ display:flex; gap:10px; justify-content:center; margin:6px 0 14px; flex-wrap:wrap; }
+  .diff-btn{
+    border:3px solid var(--lavender-dark); background:var(--white); border-radius:16px;
+    padding:8px 18px; font-family:'Fredoka One',cursive; font-size:0.95rem; cursor:pointer;
+    box-shadow:var(--shadow);
+  }
+  .diff-btn.active{ background:var(--yellow); border-color:var(--yellow-dark); }
+
+  .stage{
+    display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:center;
+    gap:22px; max-width:1100px; margin:16px auto; padding:0 16px;
+  }
+  .clue-col{ display:flex; flex-direction:column; gap:16px; width:250px; }
+
+  .clue-card{
+    position:relative; background:var(--white); border-radius:22px; padding:14px 16px 16px;
+    box-shadow:var(--shadow); border:3px solid transparent;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    cursor:pointer;
+  }
+  .clue-card:hover{ transform:translateY(-2px); }
+  .clue-card.active{
+    transform:translateY(-4px) scale(1.03); box-shadow:6px 8px 0 rgba(91,75,138,0.22);
+    animation: bounce .35s ease;
+  }
+  @keyframes bounce{ 0%{transform:scale(1);} 40%{transform:scale(1.06) translateY(-6px);} 100%{transform:scale(1.03) translateY(-4px);} }
+  .clue-card.solved{ opacity:0.55; }
+  .clue-card.solved::after{
+    content:"✓ เก่งมาก!"; position:absolute; top:8px; right:14px;
+    font-family:'Fredoka One',cursive; font-size:0.75rem; color:#3fb872;
+  }
+  .clue-card.c0{ border-color:var(--pink-dark); background:linear-gradient(160deg,#fff 60%,var(--pink) 140%); }
+  .clue-card.c1{ border-color:var(--blue-dark); background:linear-gradient(160deg,#fff 60%,var(--blue) 140%); }
+  .clue-card.c2{ border-color:var(--mint-dark); background:linear-gradient(160deg,#fff 60%,var(--mint) 140%); }
+  .clue-card.c3{ border-color:var(--peach-dark); background:linear-gradient(160deg,#fff 60%,var(--peach) 140%); }
+  .clue-card.active.c0{ border-color:#ff5fa2; } .clue-card.active.c1{ border-color:#3fa9ff; }
+  .clue-card.active.c2{ border-color:#33c47a; } .clue-card.active.c3{ border-color:#ff9a3d; }
+
+  .clue-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .clue-badge{ display:inline-flex; align-items:center; gap:6px; font-family:'Fredoka One',cursive; font-size:0.95rem; }
+  .clue-badge .num{
+    background:var(--ink); color:#fff; width:22px; height:22px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; font-size:0.8rem;
+  }
+  .hint-btn{
+    background:var(--yellow); border:2px solid var(--yellow-dark); border-radius:50%;
+    width:32px; height:32px; font-size:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .hint-btn:hover{ transform:scale(1.15) rotate(-8deg); background:var(--yellow-dark); }
+  .hint-btn.on{ background:#ffe066; box-shadow:0 0 0 4px rgba(255,221,87,0.5); }
+  .clue-math{ font-size:1.05rem; min-height:34px; display:flex; align-items:center; }
+
+  .grid-wrap{
+    background:var(--white); border-radius:28px; padding:20px; box-shadow:var(--shadow);
+    border:3px dashed var(--lavender-dark); display:inline-block;
+  }
+  .grid{ display:grid; gap:6px; }
+  .cell{
+    position:relative; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka One',cursive; font-size:1.4rem; color:var(--ink); user-select:none;
+    width:54px; height:54px;
+  }
+  .cell.blocked{ background:transparent; }
+  .cell.filled{
+    background:#fbf9ff; border:2.5px solid var(--lavender-dark); cursor:pointer;
+    transition: background .15s ease, transform .1s ease, border-color .15s ease;
+  }
+  .cell.filled:hover{ transform:translateY(-1px); }
+  .cell.filled.in-active{ background:var(--blue); border-color:var(--blue-dark); }
+  .cell.filled.selected{
+    background:var(--yellow); border-color:var(--yellow-dark); box-shadow:0 0 0 3px rgba(255,221,87,0.6);
+  }
+  .cell.filled.correct{ background:var(--mint) !important; border-color:#33c47a !important; }
+  .cell.filled.wrong{ animation:shake .35s ease; background:#ffd7d7 !important; border-color:#ff8a8a !important; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-4px);} 75%{transform:translateX(4px);} }
+  .cell-number{ position:absolute; top:2px; left:5px; font-family:'Comic Neue',sans-serif; font-weight:700; font-size:0.62rem; color:var(--ink-soft); }
+
+  footer.hint-foot{ text-align:center; color:var(--ink-soft); font-size:0.8rem; padding:10px; font-weight:700; }
+
+  /* ================= KEYPAD ================= */
+  .keypad-dock{
+    position:fixed; left:0; right:0; bottom:0; display:none; justify-content:center;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(255,255,255,0) 0%, #fff 30%); z-index:50;
+  }
+  .keypad-dock.show{ display:flex; }
+  .keypad{
+    display:grid; grid-template-columns:repeat(5, 56px); gap:8px;
+    background:var(--white); padding:12px; border-radius:24px; box-shadow:var(--shadow);
+    border:3px solid var(--pink-dark);
+  }
+  .key{
+    height:48px; border-radius:14px; border:none; background:var(--lavender); color:var(--ink);
+    font-family:'Fredoka One',cursive; font-size:1.2rem; cursor:pointer;
+    box-shadow:2px 3px 0 rgba(91,75,138,0.2); transition: transform .08s ease, background .12s ease;
+  }
+  .key:hover{ background:var(--lavender-dark); }
+  .key:active{ transform:translateY(2px); box-shadow:0 0 0 rgba(0,0,0,0); }
+  .key.del{ background:var(--peach); grid-column:span 2; font-size:0.95rem; }
+  .key.del:hover{ background:var(--peach-dark); }
+
+  /* ================= OVERLAY ================= */
+  .overlay{
+    position:fixed; inset:0; background:rgba(91,75,138,0.35); display:none;
+    align-items:center; justify-content:center; z-index:100;
+  }
+  .overlay.show{ display:flex; }
+  .win-modal{
+    background:var(--white); border-radius:28px; padding:32px 36px; text-align:center;
+    box-shadow:6px 10px 0 rgba(91,75,138,0.25); border:4px solid var(--yellow-dark);
+    max-width:340px; animation:pop .35s ease;
+  }
+  @keyframes pop{ 0%{transform:scale(0.6); opacity:0;} 70%{transform:scale(1.08); opacity:1;} 100%{transform:scale(1);} }
+  .win-modal h2{ font-size:1.7rem; margin:0 0 8px; color:#ff5fa2; }
+  .win-modal p{ color:var(--ink-soft); font-weight:700; margin:0 0 18px; }
+  .win-modal .btn-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .win-modal button{
+    background:var(--mint-dark); border:none; color:#fff; font-family:'Fredoka One',cursive;
+    font-size:0.95rem; padding:12px 22px; border-radius:16px; cursor:pointer;
+    box-shadow:3px 4px 0 rgba(0,0,0,0.15);
+  }
+  .win-modal button.secondary{ background:var(--blue-dark); }
+  .win-modal button:hover{ filter:brightness(1.05); }
+
+  .confetti-container{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:99; }
+  .confetti-piece{
+    position:absolute; top:-20px; width:10px; height:14px; opacity:0.9;
+    animation-name:fall; animation-timing-function:linear; animation-fill-mode:forwards;
+  }
+  @keyframes fall{ to{ transform:translateY(110vh) rotate(720deg); opacity:0.4; } }
+
+  @media (max-width:760px){
+    .cell{ width:46px; height:46px; font-size:1.15rem; }
+    .clue-col{ width:100%; max-width:340px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME SCREEN ============ -->
+<div class="screen active" id="screen-home">
+  <div class="home-wrap">
+    <span class="floaty" style="top:6px; left:4%;">🌴</span>
+    <span class="floaty" style="top:0; right:6%; animation-delay:.6s;">☁️</span>
+    <span class="floaty" style="top:80px; left:0%; animation-delay:1.2s;">🦜</span>
+    <span class="floaty" style="top:70px; right:2%; animation-delay:1.8s;">🍉</span>
+    <h1 class="home-title">🌈 Limit Crossword 🍭</h1>
+    <p class="home-sub">แก้โจทย์ลิมิตง่ายๆ แล้วเติมตัวเลขลงตาราง!</p>
+
+    <button class="mode-btn m1" id="btnAdventure">
+      <span class="emoji">🗺️</span>ตะลุยด่าน
+      <span class="desc">เล่นไปเรื่อยๆ 10 ด่าน ยากขึ้นทีละนิด • ไม่จำกัดเวลา</span>
+    </button>
+    <button class="mode-btn m2" id="btnSpeed">
+      <span class="emoji">⏱️</span>เกมไว 2 นาที
+      <span class="desc">ตอบให้ได้เยอะที่สุดใน 2 นาที • เลขไม่ยาก</span>
+    </button>
+    <button class="mode-btn m3" id="btnPractice">
+      <span class="emoji">🧩</span>แก้ไขปริศนา
+      <span class="desc">ฝึกซ้อมสบายๆ ไม่จับเวลา เลือกความยากเองได้</span>
+    </button>
+  </div>
+</div>
+
+<!-- ============ LEVEL MAP SCREEN ============ -->
+<div class="screen" id="screen-levels">
+  <div class="topbar">
+    <button class="back-btn" id="backFromLevels">←</button>
+    <h2>🗺️ เลือกด่าน</h2>
+  </div>
+  <div class="level-map" id="levelMap"></div>
+</div>
+
+<!-- ============ GAME SCREEN ============ -->
+<div class="screen" id="screen-game">
+  <div class="topbar">
+    <button class="back-btn" id="backFromGame">←</button>
+    <h2 id="gameTitle">ด่านที่ 1</h2>
+    <span class="badge-pill" id="gameBadge" style="display:none;"></span>
+  </div>
+  <div class="diff-picker" id="diffPicker" style="display:none;">
+    <button class="diff-btn" data-diff="easy">🟢 ง่าย</button>
+    <button class="diff-btn" data-diff="medium">🟡 กลาง</button>
+    <button class="diff-btn" data-diff="hard">🔴 ยาก</button>
+  </div>
+
+  <div class="stage">
+    <div class="clue-col" id="acrossCol"></div>
+    <div class="grid-wrap"><div class="grid" id="grid"></div></div>
+    <div class="clue-col" id="downCol"></div>
+  </div>
+
+  <footer class="hint-foot">💡 กดหลอดไฟเพื่อดูวิธีแทนค่า • กดเลขบนคีย์แพดหรือคีย์บอร์ดก็ได้นะ</footer>
+</div>
+
+<div class="keypad-dock" id="keypadDock">
+  <div class="keypad" id="keypad"></div>
+</div>
+
+<div class="overlay" id="resultOverlay">
+  <div class="win-modal">
+    <h2 id="resultTitle">🎉 You Win! 🎉</h2>
+    <p id="resultMsg">เก่งมากกกก!</p>
+    <div class="btn-row" id="resultButtons"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SHAPES — irregular crossword blocks (geometry only).
+   Coordinates are [row, col] relative to each shape's own bounding box.
+   ============================================================ */
+const SHAPES = {
+  A: { rows:2, cols:2, entries:[
+      { dir:'across', cells:[[0,0],[0,1]] },
+      { dir:'down',   cells:[[0,0],[1,0]] },
+  ]},
+  // plus-shape: horizontal spine + vertical spine crossing once, with one extra
+  // tip branching off the spine's end so arms point in 4 different directions.
+  B: { rows:3, cols:3, entries:[
+      { dir:'across', cells:[[1,0],[1,1],[1,2]] },
+      { dir:'down',   cells:[[0,1],[1,1],[2,1]] },
+      { dir:'down',   cells:[[1,2],[2,2]] },
+  ]},
+  // starburst: spine + vertical spine + two short tips branching further out —
+  // open corners on every side instead of a closed ring.
+  C: { rows:4, cols:3, entries:[
+      { dir:'across', cells:[[1,0],[1,1],[1,2]] },
+      { dir:'down',   cells:[[0,1],[1,1],[2,1]] },
+      { dir:'down',   cells:[[1,2],[2,2],[3,2]] },
+      { dir:'across', cells:[[0,0],[0,1]] },
+  ]},
+  // bigger starburst: long horizontal spine with an upper branch and a lower
+  // branch shooting off opposite ends, each capped with its own short tip —
+  // spreads diagonally across the whole box instead of clustering centrally.
+  D: { rows:5, cols:4, entries:[
+      { dir:'across', cells:[[2,0],[2,1],[2,2],[2,3]] },
+      { dir:'down',   cells:[[0,1],[1,1],[2,1]] },
+      { dir:'down',   cells:[[2,3],[3,3],[4,3]] },
+      { dir:'across', cells:[[0,0],[0,1]] },
+      { dir:'across', cells:[[4,2],[4,3]] },
+  ]},
+  // final starburst: same spine as D plus a third branch off the spine's other
+  // end, so arms now shoot up, down-left AND down-right from one shared spine.
+  E: { rows:5, cols:4, entries:[
+      { dir:'across', cells:[[2,0],[2,1],[2,2],[2,3]] },
+      { dir:'down',   cells:[[0,1],[1,1],[2,1]] },
+      { dir:'down',   cells:[[2,3],[3,3],[4,3]] },
+      { dir:'across', cells:[[0,0],[0,1]] },
+      { dir:'across', cells:[[4,2],[4,3]] },
+      { dir:'down',   cells:[[2,0],[3,0],[4,0]] },
+  ]},
+  // "ด่านใหญ่มาก" — 8 entries, big overall puzzle, but every single entry is
+  // capped at 3 cells (answers stay under 1000) so factored numbers stay
+  // small enough for a student to actually factor by hand. Used wherever
+  // indeterminate 0/0 forms appear, so "big" comes from clue COUNT, not digits.
+  F: { rows:7, cols:3, entries:[
+      { dir:'across', cells:[[2,0],[2,1],[2,2]] },
+      { dir:'down',   cells:[[0,1],[1,1],[2,1]] },
+      { dir:'down',   cells:[[2,2],[3,2],[4,2]] },
+      { dir:'across', cells:[[0,0],[0,1]] },
+      { dir:'across', cells:[[4,1],[4,2]] },
+      { dir:'down',   cells:[[2,0],[3,0],[4,0]] },
+      { dir:'down',   cells:[[4,0],[5,0],[6,0]] },
+      { dir:'down',   cells:[[4,1],[5,1],[6,1]] },
+  ]},
+  // diagonal staircase of 2-cell dominoes — every entry is exactly 2 digits,
+  // so answers are always under 100 with zero extra capping needed. Used for
+  // the gentle first taste of 0/0 factoring (numbers small enough to factor
+  // by inspection).
+  G: { rows:4, cols:4, entries:[
+      { dir:'across', cells:[[0,0],[0,1]] },
+      { dir:'down',   cells:[[0,1],[1,1]] },
+      { dir:'across', cells:[[1,1],[1,2]] },
+      { dir:'down',   cells:[[1,2],[2,2]] },
+      { dir:'across', cells:[[2,2],[2,3]] },
+      { dir:'down',   cells:[[2,3],[3,3]] },
+  ]},
+  // longer staircase, mostly 2-cell dominoes with two 3-cell segments mixed
+  // in — since the quad/cubic factoring pattern is chosen by an entry's own
+  // digit count, this geometry alone naturally makes ~75% of clues quadratic
+  // (small, easy factoring) and ~25% cubic (the occasional harder one).
+  H: { rows:5, cols:7, entries:[
+      { dir:'across', cells:[[0,0],[0,1]] },
+      { dir:'down',   cells:[[0,1],[1,1]] },
+      { dir:'across', cells:[[1,1],[1,2],[1,3]] },
+      { dir:'down',   cells:[[1,3],[2,3]] },
+      { dir:'across', cells:[[2,3],[2,4]] },
+      { dir:'down',   cells:[[2,4],[3,4]] },
+      { dir:'across', cells:[[3,4],[3,5],[3,6]] },
+      { dir:'down',   cells:[[3,6],[4,6]] },
+  ]},
+};
+
+const CARD_COLORS = ['c0','c1','c2','c3'];
+
+/* ============================================================
+   CLUE GENERATOR — builds a limit expression that evaluates
+   (by direct substitution) to an EXACT pre-chosen target number.
+   ============================================================ */
+function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function randSigned(maxAbs){ const mag = rand(1,maxAbs); return Math.random() < 0.5 ? -mag : mag; }
+
+function polyLatex(a3,a2,a1,a0,v){
+  const terms = [];
+  if(a3 !== 0){ terms.push({sign:a3<0?'-':'+', text:`${Math.abs(a3)===1?'':Math.abs(a3)}${v}^3`}); }
+  if(a2 !== 0){ terms.push({sign:a2<0?'-':'+', text:`${Math.abs(a2)===1?'':Math.abs(a2)}${v}^2`}); }
+  if(a1 !== 0){ terms.push({sign:a1<0?'-':'+', text:`${Math.abs(a1)===1?'':Math.abs(a1)}${v}`}); }
+  if(a0 !== 0 || terms.length === 0){ terms.push({sign:a0<0?'-':'+', text:`${Math.abs(a0)}`}); }
+  let out = '';
+  terms.forEach((t,i) => {
+    out += (i===0) ? (t.sign==='-' ? '-' : '') + t.text : ` ${t.sign} ${t.text}`;
+  });
+  return out;
+}
+
+// "x - v" / "x + |v|" — a single linear factor, sign-aware for negative v.
+function linFactor(v){ return v >= 0 ? `x - ${v}` : `x + ${-v}`; }
+
+function buildClue(T, tier, opts={}){
+  const digits = String(Math.abs(T)).length;
+  const isCubic = tier === 'cubic';
+  const xMin = opts.xMin ?? (tier==='add'||tier==='linmul' ? 1 : 2);
+  const xMax = opts.xMax ?? (isCubic ? (digits<=2?3:5) : (digits<=2 ? 6 : 9));
+  const mMin = opts.mMin ?? 2;
+  const mMax = opts.mMax ?? (isCubic ? (digits<=2?4:6) : (digits<=2 ? 5 : 9));
+  const nMin = opts.nMin ?? 1;
+  const nMax = opts.nMax ?? 9;
+
+  // Fix the sign of x *before* the nice-constant search runs. If sign were
+  // re-rolled on every attempt, the search would systematically discard
+  // negative x for linmul/cubic (odd powers push a0 further from T when x
+  // is negative), silently defeating allowNegative in practice.
+  const xSign = opts.allowNegative && Math.random() < 0.5 ? -1 : 1;
+  function pickX(){ return opts.allowNegative ? xSign * rand(1, xMax) : rand(xMin, xMax); }
+
+  function attempt(){
+    const x = pickX();
+    if(tier === 'add') return { x, a3:0, a2:0, a1:1, a0:T-x };
+    if(tier === 'linmul'){ const a1 = rand(mMin,mMax); return { x, a3:0, a2:0, a1, a0:T-a1*x }; }
+    if(tier === 'quad2'){ const a2 = rand(mMin,mMax); return { x, a3:0, a2, a1:0, a0:T-a2*x*x }; }
+    if(tier === 'quad3'){ const a2 = rand(mMin,mMax); const a1 = rand(nMin,nMax); return { x, a3:0, a2, a1, a0:T-a2*x*x-a1*x }; }
+    if(tier === 'cubic'){ const a3 = rand(mMin,mMax); return { x, a3, a2:0, a1:0, a0:T-a3*x*x*x }; }
+  }
+
+  let best = attempt();
+  const tries = (tier === 'add') ? 1 : 60;
+  for(let i=1; i<tries; i++){
+    const cand = attempt();
+    if(Math.abs(cand.a0) < Math.abs(best.a0)) best = cand;
+    if(Math.abs(best.a0) <= 12) break;
+  }
+
+  const { x, a3, a2, a1, a0 } = best;
+  return {
+    x, a3, a2, a1, a0,
+    latex: `\\lim_{x \\to ${x}} \\left(${polyLatex(a3,a2,a1,a0,'x')}\\right)`,
+    hintLatex: polyLatex(a3,a2,a1,a0,`(${x})`)
+  };
+}
+
+/* ============================================================
+   FACTORING CLUE GENERATOR — builds an indeterminate 0/0 rational
+   expression (x-a)(quotient) / (x-a) that only simplifies to the exact
+   target T *after* factoring out (x-a). The "quotient" (m*x+s, or
+   m*x^2+p*x+s) is generated with buildClue's own nice-coefficient
+   search, so the numbers stay friendly instead of ballooning with T.
+   The hint reveals the factored form (the technique), not a number.
+   ============================================================ */
+function buildFactorClue(T, opts={}){
+  // Pattern is chosen by T's own digit count, not randomly: a linear quotient
+  // (m*x+s) can only ever reach ~mMax*xMax before s has to absorb the rest,
+  // so a 3+ digit T always gets the quadratic quotient (m*x^2+p*x+s), which
+  // scales far better and keeps the leftover constant sane. A 1-2 digit T
+  // always gets the quadratic-numerator ("quad") pattern — this is what
+  // makes the quad/cubic MIX predictable from a shape's entry lengths alone
+  // (e.g. "mostly 2-digit, a couple 3-digit" entries -> "mostly quad, some
+  // cubic" clues), matching how each practice difficulty is tuned below.
+  const digits = String(Math.abs(T)).length;
+  const pattern = digits >= 3 ? 'cubic' : 'quad';
+  const quotOpts = { ...opts, allowNegative: opts.allowNegative !== false };
+
+  if(pattern === 'quad'){
+    const q = buildClue(T, 'linmul', quotOpts);   // quotient: m*x + s
+    const a = q.x, m = q.a1, s = q.a0;
+    const A2 = m, A1 = s - a*m, A0 = -a*s;
+    return {
+      a, num:[0,A2,A1,A0],
+      latex: `\\lim_{x \\to ${a}} \\frac{${polyLatex(0,A2,A1,A0,'x')}}{${linFactor(a)}}`,
+      hintLatex: `\\frac{(${linFactor(a)})(${polyLatex(0,0,m,s,'x')})}{${linFactor(a)}}`
+    };
+  } else {
+    const q = buildClue(T, 'quad3', quotOpts);    // quotient: m*x^2 + p*x + s
+    const a = q.x, m = q.a2, p = q.a1, s = q.a0;
+    const A3 = m, A2 = p - a*m, A1 = s - a*p, A0 = -a*s;
+    return {
+      a, num:[A3,A2,A1,A0],
+      latex: `\\lim_{x \\to ${a}} \\frac{${polyLatex(A3,A2,A1,A0,'x')}}{${linFactor(a)}}`,
+      hintLatex: `\\frac{(${linFactor(a)})\\left(${polyLatex(0,m,p,s,'x')}\\right)}{${linFactor(a)}}`
+    };
+  }
+}
+
+/* ============================================================
+   PUZZLE GENERATOR
+   ============================================================ */
+function generatePuzzle(shapeKey, tier, opts){
+  const shape = SHAPES[shapeKey];
+  const grid = {};
+  const entries = shape.entries.map((e,i) => ({ dir:e.dir, cells:e.cells, id:i }));
+
+  // A cell can be shared by two entries (an intersection) and gets assigned
+  // only once, on whichever entry's turn comes first below — so "is this a
+  // leading digit" must be decided per-cell up front from ALL entries, not
+  // from whichever single entry happens to visit it first. Otherwise a cell
+  // that's a leading digit for entry B, but a middle digit for entry A
+  // (processed first), would get an unrestricted 0-9 digit instead of the
+  // 1-firstDigitMax a leading digit needs — silently defeating firstDigitMax
+  // (and, before firstDigitMax existed, occasionally producing a leading 0).
+  const leadingCells = new Set(entries.map(e => e.cells[0][0]+','+e.cells[0][1]));
+  // firstDigitMax caps how large multi-digit answers can get (e.g. capping a
+  // 3-digit entry's leading digit to 1-4 keeps it under 500) — used by
+  // factor-mode puzzles so a quadratic quotient with single-digit
+  // coefficients has enough "reach" to land on a small leftover constant.
+  const firstDigitMax = (opts && opts.firstDigitMax) || 9;
+  entries.forEach(entry => {
+    entry.cells.forEach(([r,c]) => {
+      const key = r+','+c;
+      if(grid[key] === undefined){
+        grid[key] = leadingCells.has(key) ? rand(1,firstDigitMax) : rand(0,9);
+      }
+    });
+  });
+
+  entries.forEach(entry => {
+    let numStr = '';
+    entry.cells.forEach(([r,c]) => { numStr += grid[r+','+c]; });
+    entry.answer = parseInt(numStr, 10);
+  });
+
+  const startSet = new Set(entries.map(e => e.cells[0][0]+','+e.cells[0][1]));
+  const allKeys = Object.keys(grid).map(k => k.split(',').map(Number)).sort((a,b)=> a[0]-b[0] || a[1]-b[1]);
+  const startNum = {};
+  let num = 1;
+  allKeys.forEach(([r,c]) => { const key=r+','+c; if(startSet.has(key)) startNum[key] = num++; });
+
+  entries.forEach((entry, idx) => {
+    const key = entry.cells[0][0]+','+entry.cells[0][1];
+    entry.number = startNum[key];
+    entry.color = CARD_COLORS[idx % CARD_COLORS.length];
+    const o = opts || {};
+    let clue;
+    if(o.mode === 'factor'){
+      clue = buildFactorClue(entry.answer, o);
+    } else if(o.tierPool){
+      clue = buildClue(entry.answer, o.tierPool[rand(0, o.tierPool.length-1)], o);
+    } else {
+      clue = buildClue(entry.answer, tier, o);
+    }
+    entry.latex = clue.latex;
+    entry.hintLatex = clue.hintLatex;
+  });
+
+  const cellData = {};
+  entries.forEach((entry, idx) => {
+    entry.cells.forEach(([r,c]) => {
+      const key = r+','+c;
+      if(!cellData[key]) cellData[key] = { expected: grid[key], entries: [] };
+      cellData[key].entries.push(idx);
+    });
+  });
+
+  return { rows:shape.rows, cols:shape.cols, entries, cellData };
+}
+
+/* ============================================================
+   LEVEL / MODE CONFIG
+   ============================================================ */
+const LEVELS = [
+  // 1-2: addition only, tiny shape
+  { level:1,  shape:'A', tier:'add',    opts:{xMin:1,xMax:5} },
+  { level:2,  shape:'A', tier:'add',    opts:{xMin:1,xMax:9} },
+  // 3-5: multiplication + addition
+  { level:3,  shape:'B', tier:'linmul', opts:{xMin:1,xMax:6, mMin:2,mMax:4} },
+  { level:4,  shape:'B', tier:'linmul', opts:{xMin:1,xMax:9, mMin:2,mMax:7} },
+  { level:5,  shape:'C', tier:'linmul', opts:{xMin:1,xMax:9, mMin:3,mMax:9} },
+  // 6-10: quadratics, growing grid
+  { level:6,  shape:'C', tier:'quad2',  opts:{xMin:2,xMax:6, mMin:2,mMax:5} },
+  { level:7,  shape:'D', tier:'quad2',  opts:{xMin:2,xMax:8, mMin:2,mMax:8} },
+  { level:8,  shape:'D', tier:'quad3',  opts:{xMin:2,xMax:8, mMin:2,mMax:6, nMin:1,nMax:6} },
+  { level:9,  shape:'D', opts:{tierPool:['quad2','quad3'], xMin:2,xMax:9, mMin:3,mMax:9, nMin:1,nMax:9} },
+  { level:10, shape:'E', opts:{tierPool:['quad2','quad3'], xMin:3,xMax:9, mMin:4,mMax:9, nMin:2,nMax:9} },
+  // 11-14: introduce limits approaching NEGATIVE integers too
+  { level:11, shape:'E', tier:'quad3', opts:{xMax:7, mMin:3,mMax:8, nMin:1,nMax:8, allowNegative:true} },
+  { level:12, shape:'E', tier:'quad3', opts:{xMax:8, mMin:3,mMax:9, nMin:1,nMax:9, allowNegative:true} },
+  { level:13, shape:'E', opts:{tierPool:['quad3','cubic'], xMax:6, mMin:2,mMax:6, nMin:1,nMax:6, allowNegative:true} },
+  { level:14, shape:'E', opts:{tierPool:['quad3','cubic'], xMax:7, mMin:2,mMax:7, nMin:1,nMax:7, allowNegative:true} },
+  // 15-20: cubic functions become the main event
+  { level:15, shape:'E', opts:{tierPool:['quad3','cubic'], xMax:8, mMin:3,mMax:8, nMin:1,nMax:8, allowNegative:true} },
+  { level:16, shape:'E', tier:'cubic', opts:{xMax:4, mMin:2,mMax:4, allowNegative:true} },
+  { level:17, shape:'E', tier:'cubic', opts:{xMax:5, mMin:2,mMax:5, allowNegative:true} },
+  { level:18, shape:'E', tier:'cubic', opts:{xMax:5, mMin:3,mMax:6, allowNegative:true} },
+  { level:19, shape:'E', tier:'cubic', opts:{xMax:6, mMin:3,mMax:7, allowNegative:true} },
+  { level:20, shape:'E', tier:'cubic', opts:{xMax:6, mMin:4,mMax:8, allowNegative:true} },
+  // 21-26: indeterminate 0/0 forms — must factor first (shape F: every entry
+  // is capped at 3 digits AND firstDigitMax keeps the answer itself small, so
+  // a single-digit-coefficient quotient has enough "reach" to land on a tiny
+  // leftover constant — the expanded numerator stays genuinely hand-factorable)
+  { level:21, shape:'F', opts:{mode:'factor', factorPatterns:['quad'], allowNegative:false, firstDigitMax:1, xMax:7, mMin:2,mMax:7, nMin:1,nMax:7} },
+  { level:22, shape:'F', opts:{mode:'factor', factorPatterns:['quad'], allowNegative:false, firstDigitMax:2, xMax:8, mMin:2,mMax:8, nMin:1,nMax:8} },
+  { level:23, shape:'F', opts:{mode:'factor', factorPatterns:['quad'], allowNegative:true,  firstDigitMax:2, xMax:8, mMin:2,mMax:8, nMin:1,nMax:8} },
+  { level:24, shape:'F', opts:{mode:'factor', factorPatterns:['quad','cubic'], allowNegative:true, firstDigitMax:3, xMax:8, mMin:2,mMax:7, nMin:1,nMax:7} },
+  { level:25, shape:'F', opts:{mode:'factor', factorPatterns:['quad','cubic'], allowNegative:true, firstDigitMax:4, xMax:8, mMin:2,mMax:8, nMin:1,nMax:8} },
+  { level:26, shape:'F', opts:{mode:'factor', factorPatterns:['quad','cubic'], allowNegative:true, firstDigitMax:4, xMax:9, mMin:2,mMax:8, nMin:1,nMax:8} },
+  // 27-30: final boss — most entries in the puzzle, still capped under 500
+  { level:27, shape:'F', opts:{mode:'factor', factorPatterns:['quad','cubic'], allowNegative:true, firstDigitMax:4, xMax:9, mMin:3,mMax:8, nMin:1,nMax:8} },
+  { level:28, shape:'F', opts:{mode:'factor', factorPatterns:['quad','cubic'], allowNegative:true, firstDigitMax:4, xMax:9, mMin:3,mMax:9, nMin:1,nMax:9} },
+  { level:29, shape:'F', opts:{mode:'factor', factorPatterns:['quad','cubic'], allowNegative:true, firstDigitMax:4, xMax:9, mMin:4,mMax:9, nMin:2,nMax:9} },
+  { level:30, shape:'F', opts:{mode:'factor', factorPatterns:['quad','cubic'], allowNegative:true, firstDigitMax:4, xMax:9, mMin:4,mMax:9, nMin:2,nMax:9} },
+];
+
+const PRACTICE_DIFF = {
+  // ง่าย — แทนค่าตรงๆ ไม่มีรูปแบบไม่กำหนด มีกำลังสองบ้างแต่ส่วนใหญ่เป็นกำลังหนึ่ง (linmul ซ้ำ 3 ใน 4 ตัวเลือก)
+  easy:   { shape:'E', opts:{tierPool:['linmul','linmul','linmul','quad2'], xMax:8, mMin:2,mMax:6, allowNegative:true} },
+  // กลาง — เริ่มมีรูปแบบไม่กำหนด 0/0 ต้องแยกตัวประกอบ แต่เป็นพหุนามกำลังสองล้วนๆ (quad เท่านั้น)
+  // shape G: ทุกคำตอบยาว 2 หลักพอดี เลขจึงไม่เกินหลักร้อยโดยธรรมชาติ ไม่ต้องจำกัดเพิ่ม
+  medium: { shape:'G', opts:{mode:'factor', factorPatterns:['quad'], allowNegative:true, xMax:8, mMin:2,mMax:8} },
+  // ยาก — รูปแบบไม่กำหนด 0/0 เช่นกัน ส่วนใหญ่เป็นกำลังสอง มีบางโจทย์เป็นกำลังสาม, เลขไม่เกินหลักพัน
+  // shape H: 6 ใน 8 คำตอบยาว 2 หลัก (จึงกลายเป็นกำลังสองอัตโนมัติ), อีก 2 ยาว 3 หลัก (กลายเป็นกำลังสาม)
+  hard:   { shape:'H', opts:{mode:'factor', factorPatterns:['quad','cubic'], allowNegative:true, firstDigitMax:4, xMax:8, mMin:2,mMax:8, nMin:1,nMax:8} },
+};
+
+const SPEED_TIERS = [
+  { shape:'A', tier:'add',    opts:{xMin:1,xMax:6} },
+  { shape:'A', tier:'linmul', opts:{xMin:1,xMax:5, mMin:2,mMax:4} },
+];
+
+const PROGRESS_KEY = 'limitCrosswordProgress';
+function loadProgress(){
+  try{ return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || { unlocked:1 }; }
+  catch(e){ return { unlocked:1 }; }
+}
+function saveProgress(p){ try{ localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); }catch(e){} }
+
+/* ============================================================
+   GLOBAL STATE
+   ============================================================ */
+let session = { mode:null, level:null, puzzle:null, backTo:'screen-home' };
+let selected = null;
+let activeEntryIdx = null;
+let speedTimerId = null, speedSecondsLeft = 120, speedScore = 0;
+
+const gridEl = document.getElementById('grid');
+const acrossCol = document.getElementById('acrossCol');
+const downCol = document.getElementById('downCol');
+const keypadDock = document.getElementById('keypadDock');
+const gameTitle = document.getElementById('gameTitle');
+const gameBadge = document.getElementById('gameBadge');
+const diffPicker = document.getElementById('diffPicker');
+
+/* ============================================================
+   SCREEN NAVIGATION
+   ============================================================ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  keypadDock.classList.toggle('show', id === 'screen-game');
+  if(id !== 'screen-game') stopSpeedTimer();
+}
+
+function goHome(){ showScreen('screen-home'); }
+
+document.getElementById('btnAdventure').addEventListener('click', () => { renderLevelMap(); showScreen('screen-levels'); });
+document.getElementById('backFromLevels').addEventListener('click', goHome);
+document.getElementById('backFromGame').addEventListener('click', () => {
+  if(session.mode === 'adventure'){ renderLevelMap(); showScreen('screen-levels'); }
+  else { goHome(); }
+});
+document.getElementById('btnSpeed').addEventListener('click', startSpeedMode);
+document.getElementById('btnPractice').addEventListener('click', () => startPracticeMode('easy'));
+
+/* ============================================================
+   LEVEL MAP
+   ============================================================ */
+function renderLevelMap(){
+  const progress = loadProgress();
+  const mapEl = document.getElementById('levelMap');
+  mapEl.innerHTML = '';
+  LEVELS.forEach(cfg => {
+    const node = document.createElement('div');
+    const unlocked = cfg.level <= progress.unlocked;
+    const done = cfg.level < progress.unlocked;
+    node.className = 'level-node' + (unlocked ? '' : ' locked') + (done ? ' done' : '');
+    node.innerHTML = `${unlocked ? cfg.level : '🔒'}<span class="sub">${unlocked ? 'ด่าน' : ''}</span>`;
+    if(unlocked) node.addEventListener('click', () => startAdventureLevel(cfg.level));
+    mapEl.appendChild(node);
+  });
+}
+
+/* ============================================================
+   MODE STARTERS
+   ============================================================ */
+function startAdventureLevel(levelNum){
+  const cfg = LEVELS.find(l => l.level === levelNum);
+  session = { mode:'adventure', level:levelNum, backTo:'screen-levels' };
+  gameTitle.textContent = `🗺️ ด่านที่ ${levelNum}`;
+  gameBadge.style.display = 'none';
+  diffPicker.style.display = 'none';
+  loadNewPuzzle(cfg.shape, cfg.tier, cfg.opts);
+  showScreen('screen-game');
+}
+
+function startPracticeMode(diff){
+  session = { mode:'practice', diff, backTo:'screen-home' };
+  gameTitle.textContent = '🧩 ฝึกซ้อมสบายๆ';
+  gameBadge.style.display = 'none';
+  diffPicker.style.display = 'flex';
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === diff));
+  const cfg = PRACTICE_DIFF[diff];
+  loadNewPuzzle(cfg.shape, cfg.tier, cfg.opts);
+  showScreen('screen-game');
+}
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => startPracticeMode(btn.dataset.diff));
+});
+
+function startSpeedMode(){
+  session = { mode:'speed', backTo:'screen-home' };
+  speedScore = 0;
+  speedSecondsLeft = 120;
+  gameTitle.textContent = '⏱️ เกมไว 2 นาที';
+  diffPicker.style.display = 'none';
+  gameBadge.style.display = 'inline-block';
+  updateSpeedBadge();
+  const t = SPEED_TIERS[0];
+  loadNewPuzzle(t.shape, t.tier, t.opts);
+  showScreen('screen-game');
+  stopSpeedTimer();
+  speedTimerId = setInterval(() => {
+    speedSecondsLeft--;
+    updateSpeedBadge();
+    if(speedSecondsLeft <= 0){
+      stopSpeedTimer();
+      endSpeedMode();
+    }
+  }, 1000);
+}
+function stopSpeedTimer(){ if(speedTimerId){ clearInterval(speedTimerId); speedTimerId = null; } }
+function updateSpeedBadge(){
+  const mm = String(Math.floor(Math.max(0,speedSecondsLeft)/60)).padStart(2,'0');
+  const ss = String(Math.max(0,speedSecondsLeft)%60).padStart(2,'0');
+  gameBadge.textContent = `⏰ ${mm}:${ss}  ✅ ${speedScore} ข้อ`;
+}
+function endSpeedMode(){
+  lockBoard();
+  showResult({
+    title: '⏰ หมดเวลา!',
+    msg: `ตอบถูกไปทั้งหมด ${speedScore} ข้อ! เก่งมาก`,
+    confetti: speedScore > 0,
+    buttons: [
+      { label:'เล่นอีกครั้ง 🔄', onClick: () => { hideResult(); startSpeedMode(); } },
+      { label:'กลับหน้าหลัก 🏠', onClick: () => { hideResult(); goHome(); }, secondary:true },
+    ]
+  });
+}
+
+/* ============================================================
+   PUZZLE RENDERING
+   ============================================================ */
+function loadNewPuzzle(shapeKey, tier, opts){
+  const puzzle = generatePuzzle(shapeKey, tier, opts);
+  session.puzzle = puzzle;
+  selected = null;
+  activeEntryIdx = null;
+
+  gridEl.innerHTML = '';
+  acrossCol.innerHTML = '';
+  downCol.innerHTML = '';
+  gridEl.style.gridTemplateColumns = `repeat(${puzzle.cols}, 54px)`;
+  gridEl.style.gridTemplateRows = `repeat(${puzzle.rows}, 54px)`;
+
+  for(let r=0; r<puzzle.rows; r++){
+    for(let c=0; c<puzzle.cols; c++){
+      const key = r+','+c;
+      const cellEl = document.createElement('div');
+      cellEl.dataset.r = r; cellEl.dataset.c = c;
+      if(puzzle.cellData[key]){
+        cellEl.className = 'cell filled';
+        const startEntry = puzzle.entries.find(e => e.cells[0][0]===r && e.cells[0][1]===c);
+        if(startEntry){
+          const num = document.createElement('span');
+          num.className = 'cell-number'; num.textContent = startEntry.number;
+          cellEl.appendChild(num);
+        }
+        const val = document.createElement('span');
+        val.className = 'cell-value';
+        cellEl.appendChild(val);
+        cellEl.addEventListener('click', () => selectCell(r,c));
+      } else {
+        cellEl.className = 'cell blocked';
+      }
+      gridEl.appendChild(cellEl);
+    }
+  }
+
+  puzzle.entries.forEach((entry, idx) => {
+    const card = document.createElement('div');
+    card.className = 'clue-card ' + entry.color;
+
+    const head = document.createElement('div');
+    head.className = 'clue-head';
+    const badge = document.createElement('div');
+    badge.className = 'clue-badge';
+    badge.innerHTML = `<span class="num">${entry.number}</span> ${entry.dir === 'across' ? 'แนวนอน ➡️' : 'แนวตั้ง ⬇️'}`;
+    const hintBtn = document.createElement('button');
+    hintBtn.className = 'hint-btn'; hintBtn.title = 'ดูคำใบ้'; hintBtn.textContent = '💡';
+    hintBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleHint(entry); });
+    head.appendChild(badge); head.appendChild(hintBtn);
+
+    const mathEl = document.createElement('div');
+    mathEl.className = 'clue-math';
+
+    card.appendChild(head); card.appendChild(mathEl);
+    card.addEventListener('click', () => {
+      activeEntryIdx = idx;
+      selectCell(entry.cells[0][0], entry.cells[0][1], true);
+    });
+
+    entry._cardEl = card; entry._mathEl = mathEl; entry._hintBtn = hintBtn; entry._hintOn = false;
+    (entry.dir === 'across' ? acrossCol : downCol).appendChild(card);
+  });
+
+  renderMath(puzzle);
+  selectCell(puzzle.entries[0].cells[0][0], puzzle.entries[0].cells[0][1], true);
+}
+
+function renderMath(puzzle){
+  puzzle.entries.forEach(entry => {
+    const latex = entry._hintOn ? entry.hintLatex : entry.latex;
+    if(window.katex) katex.render(latex, entry._mathEl, { throwOnError:false });
+    else entry._mathEl.textContent = latex;
+  });
+}
+function waitForKatexThenRender(){
+  if(window.katex){ if(session.puzzle) renderMath(session.puzzle); }
+  else setTimeout(waitForKatexThenRender, 60);
+}
+waitForKatexThenRender();
+
+function toggleHint(entry){
+  entry._hintOn = !entry._hintOn;
+  entry._hintBtn.classList.toggle('on', entry._hintOn);
+  const latex = entry._hintOn ? entry.hintLatex : entry.latex;
+  if(window.katex) katex.render(latex, entry._mathEl, { throwOnError:false });
+  clearTimeout(entry._hintTimer);
+  if(entry._hintOn){
+    entry._hintTimer = setTimeout(() => {
+      entry._hintOn = false;
+      entry._hintBtn.classList.remove('on');
+      if(window.katex) katex.render(entry.latex, entry._mathEl, { throwOnError:false });
+    }, 6000);
+  }
+}
+
+function getCellEl(r,c){ return gridEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`); }
+
+/* ============================================================
+   SELECTION / HIGHLIGHT
+   ============================================================ */
+function selectCell(r, c, forceFromCard){
+  const puzzle = session.puzzle;
+  const key = r+','+c;
+  const data = puzzle.cellData[key];
+  if(!data) return;
+
+  if(!forceFromCard && selected && selected.r === r && selected.c === c && data.entries.length > 1){
+    const curPos = data.entries.indexOf(activeEntryIdx);
+    activeEntryIdx = data.entries[(curPos + 1) % data.entries.length];
+  } else if(activeEntryIdx === null || !data.entries.includes(activeEntryIdx)){
+    activeEntryIdx = data.entries[0];
+  }
+
+  selected = { r, c };
+  refreshHighlight();
+}
+
+function refreshHighlight(){
+  const puzzle = session.puzzle;
+  document.querySelectorAll('.cell.filled').forEach(el => el.classList.remove('in-active','selected'));
+  document.querySelectorAll('.clue-card').forEach(el => el.classList.remove('active'));
+  if(activeEntryIdx !== null){
+    const entry = puzzle.entries[activeEntryIdx];
+    entry.cells.forEach(([r,c]) => { const el = getCellEl(r,c); if(el) el.classList.add('in-active'); });
+    entry._cardEl.classList.add('active');
+  }
+  if(selected){ const el = getCellEl(selected.r, selected.c); if(el) el.classList.add('selected'); }
+}
+
+/* ============================================================
+   INPUT
+   ============================================================ */
+function setDigit(digit){
+  if(!selected || !session.puzzle) return;
+  const data = session.puzzle.cellData[selected.r+','+selected.c];
+  if(!data) return;
+  const el = getCellEl(selected.r, selected.c);
+  el.classList.remove('wrong','correct');
+  el.querySelector('.cell-value').textContent = digit;
+  moveSelection(1);
+  checkFullBoard();
+}
+function clearDigit(){
+  if(!selected) return;
+  const el = getCellEl(selected.r, selected.c);
+  const valEl = el.querySelector('.cell-value');
+  el.classList.remove('wrong','correct');
+  if(valEl.textContent === ''){
+    moveSelection(-1);
+    const el2 = getCellEl(selected.r, selected.c);
+    el2.classList.remove('wrong','correct');
+    el2.querySelector('.cell-value').textContent = '';
+  } else { valEl.textContent = ''; }
+}
+function moveSelection(delta){
+  if(activeEntryIdx === null || !selected || !session.puzzle) return;
+  const entry = session.puzzle.entries[activeEntryIdx];
+  const idx = entry.cells.findIndex(([r,c]) => r === selected.r && c === selected.c);
+  let nextIdx = Math.min(Math.max(idx + delta, 0), entry.cells.length - 1);
+  const [r,c] = entry.cells[nextIdx];
+  selected = { r, c };
+  refreshHighlight();
+}
+function lockBoard(){
+  gridEl.querySelectorAll('.cell.filled').forEach(el => el.style.pointerEvents = 'none');
+}
+
+const keypadEl = document.getElementById('keypad');
+for(let n=1; n<=9; n++){
+  const btn = document.createElement('button');
+  btn.className = 'key'; btn.textContent = n;
+  btn.addEventListener('click', () => setDigit(n));
+  keypadEl.appendChild(btn);
+}
+const zeroBtn = document.createElement('button');
+zeroBtn.className = 'key'; zeroBtn.textContent = '0';
+zeroBtn.addEventListener('click', () => setDigit(0));
+keypadEl.appendChild(zeroBtn);
+const delBtn = document.createElement('button');
+delBtn.className = 'key del'; delBtn.textContent = '⌫ ลบ';
+delBtn.addEventListener('click', clearDigit);
+keypadEl.appendChild(delBtn);
+
+document.addEventListener('keydown', (e) => {
+  if(!document.getElementById('screen-game').classList.contains('active')) return;
+  if(e.key >= '0' && e.key <= '9'){ setDigit(Number(e.key)); }
+  else if(e.key === 'Backspace' || e.key === 'Delete'){ clearDigit(); e.preventDefault(); }
+  else if(e.key === 'ArrowRight' || e.key === 'ArrowDown'){ moveSelection(1); }
+  else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ moveSelection(-1); }
+});
+
+/* ============================================================
+   WIN CHECK
+   ============================================================ */
+function checkFullBoard(){
+  const puzzle = session.puzzle;
+  if(!puzzle) return;
+  const keys = Object.keys(puzzle.cellData);
+  const allFilled = keys.every(key => {
+    const [r,c] = key.split(',').map(Number);
+    return getCellEl(r,c).querySelector('.cell-value').textContent !== '';
+  });
+  if(!allFilled) return;
+
+  let allCorrect = true;
+  keys.forEach(key => {
+    const [r,c] = key.split(',').map(Number);
+    const el = getCellEl(r,c);
+    const valEl = el.querySelector('.cell-value');
+    const entered = Number(valEl.textContent);
+    if(entered === puzzle.cellData[key].expected){ el.classList.add('correct'); el.classList.remove('wrong'); }
+    else { el.classList.add('wrong'); el.classList.remove('correct'); allCorrect = false; }
+  });
+
+  puzzle.entries.forEach(entry => {
+    const solved = entry.cells.every(([r,c]) => {
+      const el = getCellEl(r,c);
+      return Number(el.querySelector('.cell-value').textContent) === puzzle.cellData[r+','+c].expected;
+    });
+    entry._cardEl.classList.toggle('solved', solved);
+  });
+
+  if(allCorrect){ setTimeout(onPuzzleSolved, 300); }
+  else { setTimeout(() => { document.querySelectorAll('.cell.wrong').forEach(el => el.classList.remove('wrong')); }, 500); }
+}
+
+function onPuzzleSolved(){
+  if(session.mode === 'adventure'){
+    const progress = loadProgress();
+    if(session.level === progress.unlocked){
+      progress.unlocked = Math.min(session.level + 1, LEVELS.length + 1);
+      saveProgress(progress);
+    }
+    launchConfetti();
+    const hasNext = session.level < LEVELS.length;
+    showResult({
+      title: `🎉 ผ่านด่านที่ ${session.level}! 🎉`,
+      msg: hasNext ? 'เก่งมากกกก พร้อมไปด่านต่อไปหรือยัง?' : 'สุดยอด! ผ่านครบทุกด่านแล้ว!! 🏆',
+      buttons: [
+        ...(hasNext ? [{ label:'ด่านต่อไป ▶', onClick: () => { hideResult(); startAdventureLevel(session.level+1); } }] : []),
+        { label:'แผนที่ด่าน 🗺️', onClick: () => { hideResult(); renderLevelMap(); showScreen('screen-levels'); }, secondary: hasNext },
+      ]
+    });
+  } else if(session.mode === 'speed'){
+    speedScore++;
+    updateSpeedBadge();
+    const t = SPEED_TIERS[rand(0, SPEED_TIERS.length-1)];
+    setTimeout(() => loadNewPuzzle(t.shape, t.tier, t.opts), 350);
+  } else if(session.mode === 'practice'){
+    launchConfetti();
+    showResult({
+      title: '🎉 เก่งมาก! 🎉',
+      msg: 'แก้โจทย์ถูกต้องครบทุกข้อแล้ว ลองข้อใหม่กันต่อมั้ย?',
+      buttons: [
+        { label:'โจทย์ใหม่ 🔄', onClick: () => { hideResult(); startPracticeMode(session.diff); } },
+        { label:'กลับหน้าหลัก 🏠', onClick: () => { hideResult(); goHome(); }, secondary:true },
+      ]
+    });
+  }
+}
+
+/* ============================================================
+   RESULT OVERLAY / CONFETTI
+   ============================================================ */
+const resultOverlay = document.getElementById('resultOverlay');
+function showResult({title, msg, buttons, confetti}){
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMsg').textContent = msg;
+  const btnRow = document.getElementById('resultButtons');
+  btnRow.innerHTML = '';
+  buttons.forEach(b => {
+    const btn = document.createElement('button');
+    btn.textContent = b.label;
+    if(b.secondary) btn.classList.add('secondary');
+    btn.addEventListener('click', b.onClick);
+    btnRow.appendChild(btn);
+  });
+  resultOverlay.classList.add('show');
+  if(confetti) launchConfetti();
+}
+function hideResult(){ resultOverlay.classList.remove('show'); }
+
+function launchConfetti(){
+  const colors = ['#ff9fc7','#8fcdff','#ffdd57','#7fe0ab','#c3aeff','#ffbf80'];
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+  for(let i=0;i<140;i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random()*100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.animationDuration = (2.2 + Math.random()*1.8) + 's';
+    piece.style.animationDelay = (Math.random()*0.6) + 's';
+    piece.style.width = (6 + Math.random()*8) + 'px';
+    piece.style.height = (10 + Math.random()*8) + 'px';
+    piece.style.borderRadius = Math.random() < 0.5 ? '50%' : '3px';
+    container.appendChild(piece);
+  }
+  setTimeout(() => container.remove(), 4500);
+}
+
+/* init */
+showScreen('screen-home');
+</script>
+</body>
+</html>
